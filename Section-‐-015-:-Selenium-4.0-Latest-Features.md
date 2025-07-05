@@ -291,3 +291,188 @@ sendKeys() / getText() | Read/write to input field or label
 
 - Use driver.quit() in finally block to clean up sessions.
 
+---
+
+# 126. Taking WebElement Partial Screenshot with Selenium
+### Overview
+Selenium 4 introduced a powerful feature to capture partial screenshots — i.e., screenshots of specific WebElements instead of the full page.
+
+This is useful for debugging, verifying UI data entry, or logging test failures when using remote execution (e.g., cloud VMs, Dockerized containers).
+
+### Use Case
+**Scenario:**
+
+You autofill the "Name" input field with the first course name fetched from another website, and you want to capture a screenshot of just that input box to confirm the correct value is entered.
+
+## 🆕 Feature Introduced in Selenium 4
+- ✅ `WebElement.getScreenshotAs(OutputType.FILE)`
+ - Captures only the specified element.
+ - Returns a temporary File object.
+ - Must be copied to a permanent location to retain.
+
+### How to Implement It (Steps)
+**Step 1: Locate the WebElement**
+```java
+WebElement name = driver.findElement(By.cssSelector("input[name='name']"));
+```
+
+**Step 2: Send Value to the WebElement**
+```java
+name.sendKeys(courseName);
+```
+
+**Step 3: Capture Element Screenshot**
+```java
+File file = name.getScreenshotAs(OutputType.FILE);
+```
+
+**Step 4: Copy Screenshot to Disk**
+```java
+FileUtils.copyFile(file, new File("logo.png"));
+```
+
+### Required Dependency
+- Apache Commons IO for `FileUtils`
+```java
+<!-- Maven dependency -->
+<dependency>
+  <groupId>commons-io</groupId>
+  <artifactId>commons-io</artifactId>
+  <version>2.11.0</version> <!-- or latest -->
+</dependency>
+```
+
+> 🔄 If not using Maven, download manually and add the JAR to your classpath.
+
+### 📂 Complete Code Snippet
+```java
+WebElement name = driver.findElement(By.cssSelector("input[name='name']"));
+name.sendKeys(courseName);  // Fill the fetched course name
+
+// Take screenshot of that specific WebElement
+File file = name.getScreenshotAs(OutputType.FILE);
+
+// Save the screenshot as a file in the project root directory
+FileUtils.copyFile(file, new File("logo.png"));
+```
+
+### 🧠 Why Use Element-Level Screenshot?
+
+Scenario | Benefit
+-- | --
+Test running on headless/cloud | Can’t see UI - screenshot gives visual evidence
+Field-specific verification | Confirm correct values entered
+Debug test failure | Capture only the failed component
+Element styling validation | Snapshot helps check CSS rendering issues
+
+### ⚠️ Notes
+**File saved using:**
+```java
+new File("logo.png")
+```
+will be created in the project root directory unless path is specified.
+
+- You must add:
+```java
+throws IOException
+```
+to your method signature if not using try-catch for copyFile.
+
+- **To view the screenshot:**
+
+ - Refresh your project directory.
+
+ - Locate logo.png.
+
+ - Open to verify visual correctness.
+
+### ✅ Summary
+- Selenium 4 supports element-specific screenshots.
+
+- Use getScreenshotAs(OutputType.FILE) on a WebElement.
+
+- Save using Apache FileUtils.copyFile().
+
+- Ideal for debugging tests running in CI/CD, Docker, or cloud environments.
+
+--- 
+# 127. Capturing Height and Width of WebElement for UX validation
+<html><head></head><body>
+<h2>🎯 Objective</h2>
+<p>Learn how to <strong>capture height and width of a WebElement</strong> using Selenium 4 for <strong>UX/UI validation</strong> against design specifications.</p>
+<hr>
+<h2>📌 Why This Matters</h2>
+<p>Modern websites are built to be <strong>responsive</strong> across devices (e.g., iPad, mobile, desktop). Designers often specify:</p>
+<ul>
+<li>
+<p>Minimum/maximum <strong>width and height</strong> of UI components (like input fields)</p>
+</li>
+<li>
+<p>Strict <strong>pixel-based layouts</strong></p>
+</li>
+</ul>
+<p>QA teams can now validate these dimensions via automation using Selenium 4.</p>
+<hr>
+<h2>🆕 Selenium 4 Feature: <code inline="">getRect()</code></h2>
+<h3>✅ Method Used:</h3>
+<pre><code class="language-java">WebElement element = driver.findElement(By.cssSelector("input[name='name']"));
+int height = element.getRect().getDimension().getHeight();
+int width = element.getRect().getDimension().getWidth();
+</code></pre>
+<h3>🔍 Explanation:</h3>
+<ul>
+<li>
+<p><code inline="">getRect()</code> → returns a <code inline="">Rectangle</code> object</p>
+</li>
+<li>
+<p><code inline="">getDimension()</code> → returns a <code inline="">Dimension</code> object</p>
+</li>
+<li>
+<p><code inline="">getHeight()</code> &amp; <code inline="">getWidth()</code> → fetch pixel height &amp; width</p>
+</li>
+</ul>
+<hr>
+<h2>🧪 Sample Output</h2>
+<pre><code>Height: 38 px
+Width: 930 px
+</code></pre>
+<p>These values can be printed or asserted against expected values:</p>
+<pre><code class="language-java">Assert.assertEquals(height, 40);
+Assert.assertEquals(width, 930);
+</code></pre>
+<hr>
+<h2>📂 Code Summary</h2>
+<pre><code class="language-java">WebElement name = driver.findElement(By.xpath("//input[@name='name']"));
+name.sendKeys(courseName);
+
+// Get and print height and width of the input box
+System.out.println(name.getRect().getDimension().getHeight());
+System.out.println(name.getRect().getDimension().getWidth());
+</code></pre>
+<hr>
+<h2>🧠 When to Use</h2>
+
+Scenario | Benefit
+-- | --
+Responsive design testing | Validate layout scaling correctly
+Cross-browser/device verification | Ensure UI elements fit screen size
+UX testing | Assert UI alignment meets Figma/UX designs
+
+
+<hr>
+<h2>🔚 Conclusion</h2>
+<ul>
+<li>
+<p>Selenium 4 allows precise <strong>UX validation</strong> using <code inline="">getRect()</code>.</p>
+</li>
+<li>
+<p>You can automate checks for dimensions to ensure compliance with responsive design requirements.</p>
+</li>
+<li>
+<p>Works well with test frameworks like TestNG or JUnit using assertions.</p>
+</li>
+</ul>
+<hr>
+<blockquote>
+<p>"UX is not just how it looks, but how it behaves across screens. Automation can now validate both."</p>
+</blockquote></body></html>
