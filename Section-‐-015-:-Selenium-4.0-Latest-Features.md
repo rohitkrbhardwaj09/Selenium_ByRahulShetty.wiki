@@ -1,4 +1,4 @@
-# Selenium 4 Relative Locators — Detailed Notes & Enhanced Code Example
+# (122 + 123) Selenium 4 Relative Locators — Detailed Notes & Enhanced Code Example
 
 ---
 
@@ -138,3 +138,156 @@ public class RelativeLocatorsDemo {
 - Essential for UI elements lacking unique IDs or attributes.
 
 - Remember limitations with flexbox or dynamic UI frameworks.
+
+--- 
+
+# 125. Invoking Multiple Windows/Tabs from Selenium
+### 📌 Feature Introduction
+- Feature Name: `driver.switchTo().newWindow(WindowType.TAB/WINDOW)`
+
+- Available from: Selenium 4+
+
+- Purpose: Work across multiple websites or browser contexts in the same test without interrupting the original flow.
+
+- Use Case Example: Fetching data from another application (e.g., a course title) and using it in the current one (e.g., filling a form).
+
+### 🧪 Scenario Explained
+**Objective:**
+> Fill the "Name" field on page A using the first course title from page B.
+
+**Steps:**
+1. Open https://rahulshettyacademy.com/angularpractice/
+
+2. Open a new tab
+
+3. Navigate to https://rahulshettyacademy.com/
+
+4. Extract first course title
+
+5. Switch back to the first tab
+
+6. Paste the course title into the "Name" input box
+
+### 🚀 Implementation Breakdown
+**Step 1: Open Main Page (Parent Window)**
+```java
+driver.get("https://rahulshettyacademy.com/angularpractice/");
+String parentWindow = driver.getWindowHandle(); // Save handle
+```
+
+**Step 2: Open New Tab or Window**
+```java
+driver.switchTo().newWindow(WindowType.TAB); // or WindowType.WINDOW
+```
+> 🔹 This opens a new blank tab. But Selenium’s control is still in the parent window.
+
+**Step 3: Switch Control to New Tab**
+```java
+Set<String> handles = driver.getWindowHandles();
+for(String handle : handles) {
+    if (!handle.equals(parentWindow)) {
+        driver.switchTo().window(handle); // Move to new tab
+    }
+}
+```
+
+Code: 
+```java
+// File: MultipleWindowEnhanced.java
+
+package section_015;
+
+import java.util.List;
+import java.util.Set;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.WindowType;
+import org.openqa.selenium.chrome.ChromeDriver;
+
+import io.github.bonigarcia.wdm.WebDriverManager;
+
+public class MultipleWindowEnhanced {
+
+    public static void main(String[] args) {
+
+        // ===============================
+        // Objective:
+        // ===============================
+        // Automate a real-world test case using Selenium 4's multiple window/tab feature:
+        // 1. Open https://rahulshettyacademy.com/angularpractice/
+        // 2. Open a new TAB and navigate to https://rahulshettyacademy.com
+        // 3. Fetch the title of the first available course
+        // 4. Switch back to the original page and input this course name into the "name" field
+
+        // ===============================
+        // Step 1: Setup Chrome WebDriver
+        // ===============================
+        WebDriverManager.chromedriver().setup();
+        WebDriver driver = new ChromeDriver();
+
+        try {
+            // Step 2: Navigate to the main page (parent window)
+            driver.get("https://rahulshettyacademy.com/angularpractice/");
+            String parentWindow = driver.getWindowHandle(); // Store parent window handle
+
+            // Step 3: Open a new tab and switch to it
+            driver.switchTo().newWindow(WindowType.TAB);
+
+            // Step 4: Navigate to the homepage in the new tab
+            driver.get("https://rahulshettyacademy.com");
+
+            // Step 5: Locate the first course card using common CSS selector
+            List<WebElement> courses = driver.findElements(By.cssSelector("#courses-block .inner-box"));
+            WebElement firstCourse = courses.get(0); // First course is at index 0
+
+            // Step 6: Extract course title text
+            String courseName = firstCourse.findElement(By.tagName("h2")).getText();
+
+            // Step 7: Switch back to the parent/original window
+            driver.switchTo().window(parentWindow);
+
+            // Step 8: Input the course name into the "name" field on the form
+            driver.findElement(By.cssSelector("input[name='name']")).sendKeys(courseName);
+
+            // Step 9 (Optional): Keep browser open for verification
+            Thread.sleep(3000);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            // Step 10: Close all browser windows
+            driver.quit();
+        }
+    }
+}
+```
+
+## ✅ Summary of Key Methods
+
+Method | Purpose
+-- | --
+driver.switchTo().newWindow(WindowType.TAB) | Opens new tab
+driver.getWindowHandle() | Get current window handle
+driver.getWindowHandles() | Get all open window handles
+driver.switchTo().window(handle) | Switch to desired tab/window
+driver.findElement(...) | Locate element
+sendKeys() / getText() | Read/write to input field or label
+
+### ⚠️ Important Notes
+- The driver doesn't automatically switch to the new tab; you must switch it manually using switchTo().window(...).
+
+- Handle windows using Set<String> and Iterator if needed for sequential access.
+
+- Always validate elements in ChroPath/DevTools to confirm the correct index/locator.
+
+- The first visible element might be at index 1 if index 0 is hidden/invisible.
+
+## 🧹 Good Practices
+- Always store your parent window handle before opening a new one.
+
+- Use explicit waits in real-world cases for stable behavior.
+
+- Use driver.quit() in finally block to clean up sessions.
+
