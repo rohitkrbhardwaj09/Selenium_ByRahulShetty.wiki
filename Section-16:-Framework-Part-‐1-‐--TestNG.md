@@ -181,7 +181,7 @@ Easily configurable | XML and annotation-based execution
     }
 }
 </code></pre>
-<h3>✅ TestNG Style</h3>
+<h3>✅ TestNG Style</h3><a href='https://github.com/rohitkrbhardwaj09/Selenium_ByRahulShetty/blob/main/src/test/java/section_016/Day1.java'>Find Code</a>
 <pre><code class="language-java">import org.testng.annotations.Test;
 
 public class Day1BasicTest {
@@ -259,3 +259,83 @@ Execution | Run test using TestNG Test option
 <hr>
 <h2>🔜 Next Up</h2>
 <p>In the next lesson, you’ll learn to <strong>run TestNG tests using XML configuration</strong>, enabling you to manage multiple test classes and groups from a single file—a critical step for building real-time automation frameworks.</p></body></html>
+
+--- 
+
+# 131. Importance of xml file in Testng configuration
+---
+
+<html><head></head><body>
+<h2>🧪 Writing Multiple Tests in a Single Class</h2>
+<p>Unlike Java, where each test typically resides in its own <code inline="">main()</code> method or separate class, <strong>TestNG allows you to define multiple test cases within a single class file</strong> using the <code inline="">@Test</code> annotation.</p>
+<h3>✅ Example:</h3>
+<pre><code class="language-java">import org.testng.annotations.Test;
+
+public class Day1 {
+
+    @Test
+    public void demoTest() {
+        System.out.println("Hello");
+    }
+
+    @Test
+    public void secondTest() {
+        System.out.println("Bye");
+    }
+}
+</code></pre>
+<p>Each method annotated with <code inline="">@Test</code> is treated as an independent test case. When you run this class, TestNG generates structured output showing both test cases:</p>
+<pre><code>PASSED: demoTest
+PASSED: secondTest
+
+===============================================
+    Default test
+    Tests run: 2, Failures: 0, Skips: 0
+===============================================
+</code></pre>
+<p>You also get a <strong>graphical result summary</strong> and <strong>method-level breakdown</strong> in the Eclipse IDE.</p>
+<hr>
+<h2>🧩 TestNG XML File - Heart of Framework Execution</h2>
+<p>Instead of running tests individually via right-click, you can use a <strong>TestNG XML file</strong> to organize and execute tests in bulk.</p>
+<h3>✅ Creating XML File in Eclipse:</h3>
+<ol>
+<li>
+<p>Right-click on your project → <code inline="">TestNG</code> → <code inline="">Convert to TestNG</code></p>
+</li>
+<li>
+<p>Click <strong>Next</strong> → Finish</p>
+</li>
+<li>
+<p>A file <code inline="">testng.xml</code> is generated in your project root</p>
+</li>
+</ol>
+<hr>
+<h2>📂 XML Hierarchy Explained</h2>
+<pre><code class="language-xml">&lt;suite name="LoanDepartment"&gt;
+    &lt;test name="PersonalLoanModule"&gt;
+        &lt;classes&gt;
+            &lt;class name="test.Day1"/&gt;
+            &lt;class name="test.Day2"/&gt;
+        &lt;/classes&gt;
+    &lt;/test&gt;
+&lt;/suite&gt;
+</code></pre>
+<h3>✅ Breakdown:</h3>
+
+Tag | Meaning
+-- | --
+<suite> | High-level grouping (e.g., Loan Department)
+<test> | Logical module (e.g., Personal Loan)
+<classes> | Group of test classes under that module
+<class> | Full class path to your test file (e.g., packageName.ClassName)
+
+
+<hr>
+
+### Program Links in Repo
+1. <a href="https://github.com/rohitkrbhardwaj09/Selenium_ByRahulShetty/blob/main/src/test/java/section_016/Day1.java">Day 1</a>
+2. <a href="https://github.com/rohitkrbhardwaj09/Selenium_ByRahulShetty/blob/main/src/test/java/section_016/Day2.java">Day 2</a>
+3. <a href="https://github.com/rohitkrbhardwaj09/Selenium_ByRahulShetty/blob/main/testng.xml">testng.xml</a>
+
+---
+
